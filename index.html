@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>竹里館｜唐詩意境影片</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f0df;
+      --soft: rgba(245, 240, 223, 0.74);
+      --line: rgba(255, 255, 255, 0.18);
+      --shadow: rgba(0, 0, 0, 0.48);
+      --panel: rgba(16, 27, 35, 0.74);
+      --green: #8fb68b;
+      --gold: #d5bd7f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #071016;
+      color: var(--ink);
+      font-family: "PingFang TC", "Hiragino Sans GB", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: rgba(255, 255, 255, 0.18);
+      outline: 2px solid rgba(213, 189, 127, 0.55);
+      outline-offset: 2px;
+    }
+
+    .film {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      isolation: isolate;
+      background: #071016;
+    }
+
+    .backdrop,
+    .moon-wash,
+    .mist,
+    .grain,
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .backdrop {
+      z-index: 0;
+      background-image:
+        linear-gradient(180deg, rgba(2, 8, 11, 0.2), rgba(2, 8, 11, 0.5)),
+        url("assets/bamboo-moon.png");
+      background-size: cover;
+      background-position: 50% 50%;
+      transform: scale(1.07);
+    }
+
+    .film.playing .backdrop {
+      animation: slowLook 42s ease-in-out forwards;
+    }
+
+    .moon-wash {
+      z-index: 1;
+      background:
+        radial-gradient(circle at 68% 20%, rgba(247, 239, 198, 0.3), transparent 17%),
+        radial-gradient(circle at 62% 18%, rgba(188, 218, 206, 0.16), transparent 34%),
+        linear-gradient(90deg, rgba(2, 8, 12, 0.18), transparent 38%, rgba(2, 8, 12, 0.18));
+      mix-blend-mode: screen;
+      opacity: 0.7;
+    }
+
+    .mist {
+      z-index: 2;
+      background:
+        linear-gradient(100deg, transparent 0 8%, rgba(230, 238, 218, 0.08) 18%, transparent 36%),
+        linear-gradient(82deg, transparent 0 32%, rgba(230, 238, 218, 0.07) 48%, transparent 66%);
+      filter: blur(12px);
+      transform: translateX(-9%);
+      opacity: 0.55;
+    }
+
+    .film.playing .mist {
+      animation: drift 24s linear infinite;
+    }
+
+    .grain {
+      z-index: 3;
+      opacity: 0.12;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.48) 0 1px, transparent 1px),
+        radial-gradient(circle at 72% 62%, rgba(255, 255, 255, 0.36) 0 1px, transparent 1px),
+        radial-gradient(circle at 35% 80%, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px);
+      background-size: 140px 140px, 190px 190px, 230px 230px;
+    }
+
+    .vignette {
+      z-index: 4;
+      background:
+        linear-gradient(180deg, rgba(3, 8, 10, 0.28), transparent 28%, rgba(3, 8, 10, 0.64)),
+        radial-gradient(ellipse at center, transparent 38%, rgba(1, 5, 8, 0.7));
+    }
+
+    .content {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: clamp(20px, 4vw, 58px);
+    }
+
+    .titleBlock {
+      align-self: start;
+      max-width: min(92vw, 720px);
+      text-shadow: 0 4px 24px var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(46px, 8vw, 112px);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.02;
+    }
+
+    .author {
+      margin-top: 12px;
+      color: var(--soft);
+      font-size: clamp(18px, 2.2vw, 30px);
+    }
+
+    .subtitleArea {
+      justify-self: center;
+      width: min(100%, 980px);
+      min-height: 34vh;
+      display: grid;
+      place-items: end center;
+      padding-bottom: clamp(24px, 7vh, 72px);
+      text-align: center;
+      text-shadow: 0 5px 28px rgba(0, 0, 0, 0.72);
+    }
+
+    .line {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(84px, 13vh, 150px);
+      width: min(92vw, 980px);
+      translate: -50% 24px;
+      opacity: 0;
+      font-size: clamp(27px, 5.6vw, 64px);
+      font-weight: 650;
+      line-height: 1.42;
+      letter-spacing: 0;
+    }
+
+    .line.small {
+      font-size: clamp(22px, 3.1vw, 38px);
+      color: var(--soft);
+      font-weight: 500;
+    }
+
+    .film.playing .line {
+      animation: caption 7s ease-in-out both;
+    }
+
+    .film.playing .line:nth-child(1) { animation-delay: 0.8s; }
+    .film.playing .line:nth-child(2) { animation-delay: 7.2s; }
+    .film.playing .line:nth-child(3) { animation-delay: 13.8s; }
+    .film.playing .line:nth-child(4) { animation-delay: 20.5s; }
+    .film.playing .line:nth-child(5) { animation-delay: 27.2s; }
+    .film.playing .line:nth-child(6) { animation-delay: 34.4s; }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      translate: -50% 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.26);
+    }
+
+    .progress {
+      width: min(34vw, 260px);
+      height: 5px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+    }
+
+    .film.playing .bar {
+      animation: progress 42s linear forwards;
+    }
+
+    .hint {
+      position: fixed;
+      z-index: 9;
+      right: 18px;
+      bottom: 84px;
+      max-width: min(82vw, 380px);
+      color: rgba(245, 240, 223, 0.68);
+      font-size: 14px;
+      text-align: right;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62);
+    }
+
+    @keyframes slowLook {
+      0% { transform: scale(1.07) translate3d(0, 0, 0); background-position: 50% 50%; }
+      48% { transform: scale(1.13) translate3d(-1.7%, 0.6%, 0); background-position: 46% 50%; }
+      100% { transform: scale(1.18) translate3d(1.6%, -0.7%, 0); background-position: 54% 48%; }
+    }
+
+    @keyframes drift {
+      from { transform: translateX(-12%); }
+      to { transform: translateX(12%); }
+    }
+
+    @keyframes caption {
+      0% { opacity: 0; translate: -50% 26px; filter: blur(5px); }
+      18% { opacity: 1; translate: -50% 0; filter: blur(0); }
+      74% { opacity: 1; translate: -50% 0; filter: blur(0); }
+      100% { opacity: 0; translate: -50% -18px; filter: blur(6px); }
+    }
+
+    @keyframes progress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    @media (max-width: 720px) {
+      .content {
+        padding: 18px;
+      }
+
+      .controls {
+        width: calc(100vw - 24px);
+        justify-content: center;
+        flex-wrap: wrap;
+        bottom: 12px;
+      }
+
+      .progress {
+        order: 9;
+        width: 100%;
+      }
+
+      .hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="film" id="film" aria-label="竹里館唐詩意境影片">
+    <div class="backdrop"></div>
+    <div class="moon-wash"></div>
+    <div class="mist"></div>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+
+    <section class="content">
+      <div class="titleBlock">
+        <h1>竹里館</h1>
+        <div class="author">唐・王維</div>
+      </div>
+
+      <div class="subtitleArea" aria-live="polite">
+        <div class="line small">靜坐竹林深處，聽見自己的心聲。</div>
+        <div class="line">獨坐幽篁裡</div>
+        <div class="line">彈琴復長嘯</div>
+        <div class="line">深林人不知</div>
+        <div class="line">明月來相照</div>
+        <div class="line small">竹影、琴聲、月光，都是詩人的朋友。</div>
+      </div>
+    </section>
+
+    <div class="hint">建議投影播放時先按「全螢幕」，再按「播放」。若教室不適合聲音，可關閉朗讀。</div>
+
+    <nav class="controls" aria-label="影片控制">
+      <button type="button" id="playBtn">播放</button>
+      <button type="button" id="voiceBtn">朗讀：開</button>
+      <button type="button" id="replayBtn">重播</button>
+      <button type="button" id="fullBtn">全螢幕</button>
+      <div class="progress" aria-hidden="true"><div class="bar"></div></div>
+    </nav>
+  </main>
+
+  <script>
+    const film = document.getElementById("film");
+    const playBtn = document.getElementById("playBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const fullBtn = document.getElementById("fullBtn");
+
+    const poemLines = [
+      "竹里館，王維。",
+      "獨坐幽篁裡。",
+      "彈琴復長嘯。",
+      "深林人不知。",
+      "明月來相照。"
+    ];
+
+    let audioContext;
+    let breathTimer;
+    let isPlaying = false;
+    let voiceOn = true;
+    let endTimer;
+
+    function startAmbientSound() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+
+      const master = audioContext.createGain();
+      master.gain.value = 0.018;
+      master.connect(audioContext.destination);
+
+      const bass = audioContext.createOscillator();
+      const bassGain = audioContext.createGain();
+      bass.type = "sine";
+      bass.frequency.value = 196;
+      bassGain.gain.value = 0.12;
+      bass.connect(bassGain);
+      bassGain.connect(master);
+      bass.start();
+
+      const high = audioContext.createOscillator();
+      const highGain = audioContext.createGain();
+      high.type = "triangle";
+      high.frequency.value = 392;
+      highGain.gain.value = 0.035;
+      high.connect(highGain);
+      highGain.connect(master);
+      high.start();
+
+      let count = 0;
+      breathTimer = window.setInterval(() => {
+        count += 1;
+        const now = audioContext.currentTime;
+        bass.frequency.setTargetAtTime(count % 2 ? 220 : 196, now, 1.1);
+        high.frequency.setTargetAtTime(count % 3 ? 392 : 330, now, 1.4);
+      }, 3200);
+
+      endTimer = window.setTimeout(() => {
+        master.gain.setTargetAtTime(0.0001, audioContext.currentTime, 1.6);
+        window.setTimeout(() => {
+          bass.stop();
+          high.stop();
+          master.disconnect();
+        }, 2600);
+      }, 40000);
+    }
+
+    function speakPoem() {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+
+      window.speechSynthesis.cancel();
+      poemLines.forEach((text, index) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "zh-TW";
+        utterance.rate = 0.72;
+        utterance.pitch = 0.86;
+        utterance.volume = 0.86;
+        window.setTimeout(() => window.speechSynthesis.speak(utterance), 1100 + index * 6600);
+      });
+    }
+
+    function stopMedia() {
+      window.clearInterval(breathTimer);
+      window.clearTimeout(endTimer);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function restartAnimation() {
+      film.classList.remove("playing");
+      void film.offsetWidth;
+      film.classList.add("playing");
+    }
+
+    function play() {
+      if (isPlaying) return;
+      isPlaying = true;
+      playBtn.textContent = "播放中";
+      restartAnimation();
+      startAmbientSound();
+      speakPoem();
+      window.setTimeout(() => {
+        isPlaying = false;
+        playBtn.textContent = "播放";
+      }, 42500);
+    }
+
+    playBtn.addEventListener("click", play);
+
+    replayBtn.addEventListener("click", () => {
+      isPlaying = false;
+      stopMedia();
+      playBtn.textContent = "播放";
+      play();
+    });
+
+    voiceBtn.addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      voiceBtn.textContent = `朗讀：${voiceOn ? "開" : "關"}`;
+      if (!voiceOn && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    fullBtn.addEventListener("click", async () => {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
